@@ -1,0 +1,24 @@
+# Measured values
+
+Written by `make theory-figs` (tests/theory_figs.c); do not edit by hand.
+
+Fourth-order Runge-Kutta; every measured quantity is taken from the samples.
+
+| Figure | Point | Value |
+|---|---|---|
+| step.svg | zeta = 0.1, wn = 1 | overshoot 0.729247614 (formula 0.729247614), peak time 3.157419 s (formula 3.157419 s) |
+| step.svg | zeta = 0.3, wn = 1 | overshoot 0.372326105 (formula 0.372326105), peak time 3.293284 s (formula 3.293284 s) |
+| step.svg | zeta = 0.5, wn = 1 | overshoot 0.163033535 (formula 0.163033535), peak time 3.627599 s (formula 3.627599 s) |
+| step.svg | zeta = 0.7, wn = 1 | overshoot 0.045987910 (formula 0.045987910), peak time 4.399110 s (formula 4.399110 s) |
+| step.svg | zeta = 1.0, wn = 1 | largest sample 0.999999957 in 20 s |
+| envelope.svg | zeta = 0.1, wn = 1 | 14 extrema, 4/sigma = 40.000000 s (4/(zeta wn) = 40.000000 s); 2 % settling time 38.3833 s = 0.960 of 4/(zeta wn), bound 39.1705 s |
+| envelope.svg | zeta = 0.2, wn = 1 | 7 extrema, 4/sigma = 20.000000 s (4/(zeta wn) = 20.000000 s); 2 % settling time 19.6019 s = 0.980 of 4/(zeta wn), bound 19.6622 s |
+| envelope.svg | zeta = 0.3, wn = 1 | 4 extrema, 4/sigma = 13.333333 s (4/(zeta wn) = 13.333333 s); 2 % settling time 11.2301 s = 0.842 of 4/(zeta wn), bound 13.1973 s |
+| envelope.svg | zeta = 0.4, wn = 1 | 4 extrema, 4/sigma = 10.000000 s (4/(zeta wn) = 10.000000 s); 2 % settling time 8.4093 s = 0.841 of 4/(zeta wn), bound 9.9980 s |
+| envelope.svg | zeta = 0.5, wn = 1 | 4 extrema, 4/sigma = 8.000000 s (4/(zeta wn) = 8.000000 s); 2 % settling time 8.0763 s = 1.010 of 4/(zeta wn), bound 8.1117 s |
+| envelope.svg | zeta = 0.6, wn = 1 | 4 extrema, 4/sigma = 6.666667 s (4/(zeta wn) = 6.666667 s); 2 % settling time 5.9430 s = 0.891 of 4/(zeta wn), bound 6.8919 s |
+| envelope.svg | zeta = 0.7, wn = 1 | 4 extrema, 4/sigma = 5.714286 s (4/(zeta wn) = 5.714286 s); 2 % settling time 5.9788 s = 1.046 of 4/(zeta wn), bound 6.0696 s |
+| envelope.svg | zeta = 0.8, wn = 1 | 4 extrema, 4/sigma = 5.000000 s (4/(zeta wn) = 5.000000 s); 2 % settling time 3.7558 s = 0.751 of 4/(zeta wn), bound 5.5286 s |
+| pid.svg | m = 2 kg, b = 0.5 N s/m, zeta = 0.5, wn = 2 rad/s | kp = 8.000000 N/m, kd = 3.500000 N s/m, ki max = 16.000000 N/(m s) |
+| pid.svg | PD, d = 4 N from 10 s | y(30 s) - r = 0.500000001 (d/kp = 0.500000000) |
+| pid.svg | PID, ki = 6.400 N/(m s), d = 4 N from 10 s | largest y after 10 s 1.452143, y(30 s) - r = 3.860e-05 |
