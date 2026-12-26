@@ -37,6 +37,7 @@ Every run uses the fourth-order Runge–Kutta method with $\Delta t = 10^{-3} / 
 | `test_settling_envelope` | $\zeta = 0.1, \dots, 0.8$, $\omega_n = 1, 10$ rad/s, runs of $4.5\pi / \omega_d$: the number of extrema; $4 / \sigma$ with $\sigma$ fitted through them, against $4 / (\zeta\omega_n)$; every sample against the envelope; the 2 % settling time against the envelope bound; 16 cases compared | at least 3; 1 %; $1 \times 10^{-9}$ above; at most |
 | `test_pid_pole_placement` | $m = 2$ kg, $b = 0.5$ N s/m, $(\zeta, \omega_n) = (0.3, 2), (0.5, 4), (0.7, 1)$: the gains against $m\omega_n^2$, $2\zeta\omega_n m - b$ and 0; the measured overshoot, peak time and $4 / \sigma$ against S01 and S02; every sample against the closed form of S01; 3 cases compared | $1 \times 10^{-12}$; 1 %; $1 \times 10^{-6}$; exact |
 | `test_pid_disturbance` | the PD loop placed at $\zeta = 0.5$, $\omega_n = 2$ rad/s with $r = 1$ and $d = 4$ N from $t = 10$ s, after 40 s: the offset $y - r$ against $d / K_p$; the same with $K_i = 0.4 (b + K_d) K_p / m$, after 80 s: the offset | 1 %; below $1 \times 10^{-6} d / K_p$ |
+| `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law
 
