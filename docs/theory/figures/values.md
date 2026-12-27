@@ -29,3 +29,16 @@ Fourth-order Runge-Kutta; every measured quantity is taken from the samples.
 | routh-gain.svg | K = 10.000 | 2 unstable roots, largest real part 0.154454 |
 | locus-third-order.svg | K / (s (s + 1)(s + 2)) | asymptotes through -1.000000 at -60.0, 60.0 and 180.0 degrees; breakaway at -0.422649731 for K = 0.384900179; poles for K = 6: -3.000000+0.000000i, 0.000000+1.414214i, 0.000000-1.414214i |
 | locus-circle.svg | K (s + 2) / (s (s + 1)) | branches meet at -0.585786438 (K = 0.171572875) and -3.414213562 (K = 5.828427125); 108 complex poles within 8.9e-16 of the circle |
+| bode-magnitude.svg, bode-phase.svg | sqrt(10) / (s (s + 1)(s + 2)) | gain crossover 1.000000000 rad/s, phase margin 18.434949 degrees; phase crossover 1.414213562 rad/s, gain margin 1.897366596 (5.5630 dB) |
+| bode-damping.svg | damping ratio 0.10 | phase margin 11.4206 degrees |
+| bode-damping.svg | damping ratio 0.50 | phase margin 51.8273 degrees |
+| bode-damping.svg | damping ratio 0.70 | phase margin 65.1564 degrees |
+| bode-damping.svg | damping ratios 0.05 to 0.60 | phase margin within 3.32 degrees of 100 times the ratio |
+| nyquist-curves.svg | 4 / (s + 1)^3 | 0 clockwise encirclements, 0 unstable closed-loop poles; the curve crosses the negative real axis at -0.500000 |
+| nyquist-curves.svg | 10 / (s + 1)^3 | 2 clockwise encirclements, 2 unstable closed-loop poles; the curve crosses the negative real axis at -1.250000 |
+| nyquist-delay.svg | K exp(-s) / s, 100 gains up to 20 | up to 6 unstable poles; 0 counts differ from the closed form |
+| state-controllability.svg | delta = 1e-06 | gains 2e+06 and -2e+06, controllability 2.5e-07 |
+| state-controllability.svg | delta = 1e-04 | gains 20000 and -19997, controllability 2.5e-05 |
+| state-controllability.svg | delta = 1e-02 | gains 200 and -197.01, controllability 0.00248 |
+| state-controllability.svg | delta from 1e-6 to 0.1 | largest gain within 6.1e-11 (relative) of 2 / delta |
+| state-poles.svg | plant with four states | gains 36.5957, 18.4361, 14.7148, -0.3181; open-loop poles -1.9770-0.0000i 1.5903-0.0000i 0.1433-2.0284i 0.1433+2.0284i; placed poles within 9.6e-15 of the targets |
