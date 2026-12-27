@@ -34,3 +34,6 @@ Fourth-order Runge-Kutta; every measured quantity is taken from the samples.
 | bode-damping.svg | damping ratio 0.50 | phase margin 51.8273 degrees |
 | bode-damping.svg | damping ratio 0.70 | phase margin 65.1564 degrees |
 | bode-damping.svg | damping ratios 0.05 to 0.60 | phase margin within 3.32 degrees of 100 times the ratio |
+| nyquist-curves.svg | 4 / (s + 1)^3 | 0 clockwise encirclements, 0 unstable closed-loop poles; the curve crosses the negative real axis at -0.500000 |
+| nyquist-curves.svg | 10 / (s + 1)^3 | 2 clockwise encirclements, 2 unstable closed-loop poles; the curve crosses the negative real axis at -1.250000 |
+| nyquist-delay.svg | K exp(-s) / s, 100 gains up to 20 | up to 6 unstable poles; 0 counts differ from the closed form |

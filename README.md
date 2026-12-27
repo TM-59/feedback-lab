@@ -67,6 +67,18 @@ The 2 % settling time is not the rule $4 / (\zeta\omega_n)$: measured, it is 0.7
 | | gain margin | 1.897366596 (5.563 dB) | $6 / \sqrt{10}$ |
 | $\omega_n^2 / \big(s(s + 2\zeta\omega_n)\big)$, $\zeta = 0.5$ | phase margin | 51.8273° | $\arctan(2\zeta / \rho)$ |
 
+### Nyquist stability criterion
+
+`nyquist_count` follows the open loop along the edge of the right half-plane, counts its turns around $-1$ and returns the number of unstable closed-loop poles, for unstable plants and loops with a delay as well ([src/nyquist.c](src/nyquist.c), theory in [docs/theory/05-nyquist.md](docs/theory/05-nyquist.md)).
+
+![Nyquist curves of K / (s + 1)^3 for two gains near the point -1](docs/theory/figures/nyquist-curves.svg)
+
+| Check | Result |
+|---|---|
+| 2000 random loops of order 1 to 6 against the roots of the characteristic polynomial | 2000 of 2000 counts equal, none left out |
+| $Ke^{-s} / s$, 400 gains up to 40 against the closed form | 400 of 400 counts equal |
+| Three loops just below and above their gain margin, with and without a delay | 0 and 2 unstable poles, 12 of 12 |
+
 ## Running
 
 ```sh
@@ -81,7 +93,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Control engineering: Nyquist stability criterion, State space controllability and pole placement, Linear quadratic regulator, Kalman filter, Inverted pendulum on a cart.
+Control engineering: State space controllability and pole placement, Linear quadratic regulator, Kalman filter, Inverted pendulum on a cart.
 
 ## License
 

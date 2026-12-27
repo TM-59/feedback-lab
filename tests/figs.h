@@ -14,5 +14,6 @@ const char *fig_path(const char *name);
 int figs_routh(void);
 int figs_locus(void);
 int figs_bode(void);
+int figs_nyquist(void);
 
 #endif

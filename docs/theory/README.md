@@ -13,6 +13,7 @@ Why the models are correct, from the repository alone: every law and formula the
 2. [The Routh–Hurwitz stability criterion](02-routh-hurwitz.md) — the number of unstable roots from the coefficients, the special cases, the limits of a gain
 3. [The root locus](03-root-locus.md) — the angle and magnitude conditions, where the branches start and end, asymptotes and breakaway points
 4. [Bode plot and stability margins](04-bode-margins.md) — magnitude and phase of the open loop, how much gain and phase may be lost
+5. [The Nyquist stability criterion](05-nyquist.md) — stability as a count of turns around $-1$, for unstable plants and delays
 
 ## How the pieces depend on each other
 
@@ -26,6 +27,9 @@ flowchart TD
     S07["S07 Bode plot: magnitudes and angles of the poles and zeros add up"] --> S08["S08 gain margin and phase margin"]
     S01 --> S08
     S05 --> S08
+    S09["S09 Nyquist: unstable closed-loop poles = unstable open-loop poles + clockwise turns around -1"] --> S10["S10 integrator with delay: stable for K T below pi / 2"]
+    S08 --> S09
+    S04 --> S09
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -40,6 +44,8 @@ flowchart TD
 | S06 | The branches start at the open-loop poles and end at the zeros or along asymptotes at $(2k + 1)\,180° / (n - m)$ through $(\sum p_j - \sum z_i) / (n - m)$, and meet where $\mathrm{d}K / \mathrm{d}s = 0$ | [3](03-root-locus.md) | `figures/locus-circle.svg` | `src/locus.c#locus_asymptotes`, `src/locus.c#locus_breakaway` | `tests/test_locus.c#test_locus_ends`, `tests/test_locus.c#test_locus_closed_forms` |
 | S07 | The magnitude in dB and the phase of $L(i\omega)$ are the sums over its zeros minus the sums over its poles; a delay $T$ only takes $\omega T$ off the phase | [4](04-bode-margins.md) | `figures/bode-magnitude.svg`, `figures/bode-phase.svg` | `src/bode.c#loop_response`, `src/bode.c#bode` | `tests/test_bode.c#test_bode_response`, `tests/test_bode.c#test_bode_refusals` |
 | S08 | Multiplying the gain by $GM = 1 / \lvert L(i\omega_{180}) \rvert$ or adding the delay $PM / \omega_c$ puts a closed-loop pole on the imaginary axis; margins and crossovers of four standard loops in closed form | [4](04-bode-margins.md) | `figures/bode-damping.svg` | `src/bode.c#loop_margins` | `tests/test_bode.c#test_margins_third_order`, `tests/test_bode.c#test_margins_second_order`, `tests/test_bode.c#test_margins_lag_and_delay`, `tests/test_bode.c#test_margins_reach_the_limit` |
+| S09 | With $P$ unstable open-loop poles and $N$ clockwise turns of $L(s)$ around $-1$ along the edge of the right half-plane, the closed loop has $Z = N + P$ unstable poles | [5](05-nyquist.md) | `figures/nyquist-curves.svg` | `src/nyquist.c#nyquist_count` | `tests/test_nyquist.c#test_nyquist_known_loops`, `tests/test_nyquist.c#test_nyquist_random_loops`, `tests/test_nyquist.c#test_nyquist_gain_margin`, `tests/test_nyquist.c#test_nyquist_refusals` |
+| S10 | $Ke^{-Ts} / s$ under unity feedback is stable exactly for $KT < \pi / 2$ and has $2\lceil (KT - \pi / 2) / 2\pi \rceil$ unstable poles beyond | [5](05-nyquist.md) | `figures/nyquist-delay.svg` | `src/nyquist.c#nyquist_count` | `tests/test_nyquist.c#test_nyquist_delay` |
 
 ## Checks and tolerances
 
@@ -67,6 +73,11 @@ Every run uses the fourth-order Runge–Kutta method with $\Delta t = 10^{-3} / 
 | `test_margins_lag_and_delay` | $K / (s + 1)^3$ for $K = 2, 6, 10$ and $2e^{-0.3s} / s$: both crossovers and margins | $1 \times 10^{-9}$ |
 | `test_margins_reach_the_limit` | three loops: rightmost poles of the closed loop at the gain margin against $i\omega_{180}$; $L(i\omega_c) + 1$ with the delay $PM / \omega_c$ | $1 \times 10^{-9}$ |
 | `test_bode_refusals` | frequencies that do not ascend or are not positive, a negative delay, an improper transfer function and an empty range return $-1$ | exact |
+| `test_nyquist_known_loops` | twelve loops worked out by hand, with unstable plants, integrators, poles at $\pm i$, positive feedback: turns and unstable poles | exact |
+| `test_nyquist_random_loops` | 2000 random loops of order 1 to 6, half with an integrator: $Z$ and $N$ against the roots of the characteristic polynomial; how many are left out as closer than $10^{-4}$ to the axis | exact; at most 2 % |
+| `test_nyquist_delay` | $Ke^{-s} / s$ for 400 gains up to 40 and at $(\pi / 2)(1 \mp 10^{-6})$: the count | exact |
+| `test_nyquist_gain_margin` | three loops with and without a delay at $GM\,(1 \mp 10^{-6})$: 0 and 2 unstable poles | exact |
+| `test_nyquist_refusals` | a negative delay, improper loops, a delay with as many zeros as poles, closed-loop poles on the axis return $-1$ | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

@@ -36,13 +36,13 @@ static int bode_plot(void)
                    {"magnitude", x, db, N, "#1f77b4", SVG_LINE},
                    {"at the phase crossover: minus the gain margin", at, gm, 1, "#d62728", SVG_DOTS}};
     Chart ca = {"Magnitude of sqrt(10) / (s (s + 1)(s + 2))", "log10 of the frequency (rad/s)",
-                "magnitude (dB)", -2, 2, -120, 60, "gain crossover", wc[0], wc[0]};
+                "magnitude (dB)", -2, 2, -120, 60, "gain crossover", wc[0], 0};
     Series p[3] = {{"-180 degrees", ends, half, 2, "#aaaaaa", SVG_LINE},
                    {"phase", x, phase, N, "#1f77b4", SVG_LINE},
                    {"at the gain crossover: -180 degrees + phase margin", wc, pm, 1, "#d62728",
                     SVG_DOTS}};
     Chart cp = {"Phase of sqrt(10) / (s (s + 1)(s + 2))", "log10 of the frequency (rad/s)",
-                "phase (degrees)", -2, 2, -280, -80, "gain crossover", wc[0], wc[0]};
+                "phase (degrees)", -2, 2, -280, -80, "gain crossover", wc[0], 0};
     return svg_plot(fig_path("bode-magnitude.svg"), &ca, a, 3) |
            svg_plot(fig_path("bode-phase.svg"), &cp, p, 3);
 }
