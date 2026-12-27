@@ -4,8 +4,8 @@ LDLIBS  += -lm
 PYTHON  ?= python3
 
 # Each model is src/<model>.c with tests/test_<model>.c.
-MODELS  := control poly routh
-SRC     := $(MODELS:%=src/%.c)
+MODELS  := control poly routh locus
+SRC     := $(MODELS:%=src/%.c) src/tf.c
 TESTS   := $(MODELS:%=test_%)
 HEADERS := $(wildcard src/*.h)
 FIGS    := tests/theory_figs.c $(wildcard tests/figs_*.c)
