@@ -12,6 +12,7 @@ Why the models are correct, from the repository alone: every law and formula the
 1. [Second-order step response and PID tuning](01-second-order-step.md) — overshoot and peak time, the envelope and the settling time, PID gains placed for a chosen damping ratio and natural frequency
 2. [The Routh–Hurwitz stability criterion](02-routh-hurwitz.md) — the number of unstable roots from the coefficients, the special cases, the limits of a gain
 3. [The root locus](03-root-locus.md) — the angle and magnitude conditions, where the branches start and end, asymptotes and breakaway points
+4. [Bode plot and stability margins](04-bode-margins.md) — magnitude and phase of the open loop, how much gain and phase may be lost
 
 ## How the pieces depend on each other
 
@@ -22,6 +23,9 @@ flowchart TD
     S04["S04 Routh: sign changes in the first column = roots in the right half-plane"] --> S03
     S05["S05 root locus: angle of G = 180 degrees, K = 1 / abs(G)"] --> S06["S06 branches from the poles to the zeros or the asymptotes"]
     S04 --> S05
+    S07["S07 Bode plot: magnitudes and angles of the poles and zeros add up"] --> S08["S08 gain margin and phase margin"]
+    S01 --> S08
+    S05 --> S08
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -34,6 +38,8 @@ flowchart TD
 | S04 | The number of roots of a polynomial with a positive real part equals the number of sign changes in the first column of Routh's array; $s^3 + as^2 + bs + c$ is stable exactly when $a, b, c > 0$ and $ab > c$ | [2](02-routh-hurwitz.md) | `figures/routh-region.svg`, `figures/routh-gain.svg` | `src/routh.c#routh_rhp_roots` | `tests/test_routh.c#test_routh_count_random`, `tests/test_routh.c#test_routh_count_known_roots`, `tests/test_routh.c#test_routh_special_cases`, `tests/test_routh.c#test_routh_gain_limit` |
 | S05 | A point is a closed-loop pole for some gain $K > 0$ exactly when the angles from the zeros minus those from the poles add up to 180°, and then $K = 1 / \lvert G(s) \rvert$; the poles form continuous branches | [3](03-root-locus.md) | `figures/locus-third-order.svg` | `src/tf.c#tf_closed_loop`, `src/locus.c#root_locus` | `tests/test_locus.c#test_locus_conditions`, `tests/test_locus.c#test_locus_branches`, `tests/test_locus.c#test_locus_refusals` |
 | S06 | The branches start at the open-loop poles and end at the zeros or along asymptotes at $(2k + 1)\,180° / (n - m)$ through $(\sum p_j - \sum z_i) / (n - m)$, and meet where $\mathrm{d}K / \mathrm{d}s = 0$ | [3](03-root-locus.md) | `figures/locus-circle.svg` | `src/locus.c#locus_asymptotes`, `src/locus.c#locus_breakaway` | `tests/test_locus.c#test_locus_ends`, `tests/test_locus.c#test_locus_closed_forms` |
+| S07 | The magnitude in dB and the phase of $L(i\omega)$ are the sums over its zeros minus the sums over its poles; a delay $T$ only takes $\omega T$ off the phase | [4](04-bode-margins.md) | `figures/bode-magnitude.svg`, `figures/bode-phase.svg` | `src/bode.c#loop_response`, `src/bode.c#bode` | `tests/test_bode.c#test_bode_response`, `tests/test_bode.c#test_bode_refusals` |
+| S08 | Multiplying the gain by $GM = 1 / \lvert L(i\omega_{180}) \rvert$ or adding the delay $PM / \omega_c$ puts a closed-loop pole on the imaginary axis; margins and crossovers of four standard loops in closed form | [4](04-bode-margins.md) | `figures/bode-damping.svg` | `src/bode.c#loop_margins` | `tests/test_bode.c#test_margins_third_order`, `tests/test_bode.c#test_margins_second_order`, `tests/test_bode.c#test_margins_lag_and_delay`, `tests/test_bode.c#test_margins_reach_the_limit` |
 
 ## Checks and tolerances
 
@@ -55,6 +61,12 @@ Every run uses the fourth-order Runge–Kutta method with $\Delta t = 10^{-3} / 
 | `test_locus_ends` | the same loops, gains from $10^{-9}$ to $10^9$: the first poles against the open-loop poles; the last ones against the zeros and against the direction and distance of the asymptotes; their common point and angles | $1 \times 10^{-8}$; $1 \times 10^{-7}$, $1 \times 10^{-3}$ rad, 1 %; $1 \times 10^{-12}$ |
 | `test_locus_closed_forms` | breakaway points and gains of $1 / \big(s(s + 1)(s + 2)\big)$ and $(s + 2) / \big(s(s + 1)\big)$; the complex poles of the second on the circle of radius $\sqrt 2$ about $-2$; the pole $i\sqrt 2$ of the first at $K = 6$ | $1 \times 10^{-9}$ each |
 | `test_locus_refusals` | a valid loop is solved; a negative gain, an improper transfer function and a negative leading ratio return $-1$ | exact |
+| `test_bode_response` | two loops, one with a delay, two integrators and a negative gain, 2000 frequencies over six decades: magnitude and phase against the sums | $1 \times 10^{-10}$ dB; $1 \times 10^{-10}$ rad |
+| `test_margins_third_order` | $\sqrt{10} / \big(s(s + 1)(s + 2)\big)$: crossovers 1 and $\sqrt 2$ rad/s, margins $45° - \arctan\tfrac12$ and $6 / \sqrt{10}$ | $1 \times 10^{-9}$ |
+| `test_margins_second_order` | $\omega_n^2 / \big(s(s + 2\zeta\omega_n)\big)$ for nine damping ratios and two frequencies: crossover and phase margin; no phase crossover | $1 \times 10^{-9}$; exact |
+| `test_margins_lag_and_delay` | $K / (s + 1)^3$ for $K = 2, 6, 10$ and $2e^{-0.3s} / s$: both crossovers and margins | $1 \times 10^{-9}$ |
+| `test_margins_reach_the_limit` | three loops: rightmost poles of the closed loop at the gain margin against $i\omega_{180}$; $L(i\omega_c) + 1$ with the delay $PM / \omega_c$ | $1 \times 10^{-9}$ |
+| `test_bode_refusals` | frequencies that do not ascend or are not positive, a negative delay, an improper transfer function and an empty range return $-1$ | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

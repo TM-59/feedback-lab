@@ -29,3 +29,8 @@ Fourth-order Runge-Kutta; every measured quantity is taken from the samples.
 | routh-gain.svg | K = 10.000 | 2 unstable roots, largest real part 0.154454 |
 | locus-third-order.svg | K / (s (s + 1)(s + 2)) | asymptotes through -1.000000 at -60.0, 60.0 and 180.0 degrees; breakaway at -0.422649731 for K = 0.384900179; poles for K = 6: -3.000000+0.000000i, 0.000000+1.414214i, 0.000000-1.414214i |
 | locus-circle.svg | K (s + 2) / (s (s + 1)) | branches meet at -0.585786438 (K = 0.171572875) and -3.414213562 (K = 5.828427125); 108 complex poles within 8.9e-16 of the circle |
+| bode-magnitude.svg, bode-phase.svg | sqrt(10) / (s (s + 1)(s + 2)) | gain crossover 1.000000000 rad/s, phase margin 18.434949 degrees; phase crossover 1.414213562 rad/s, gain margin 1.897366596 (5.5630 dB) |
+| bode-damping.svg | damping ratio 0.10 | phase margin 11.4206 degrees |
+| bode-damping.svg | damping ratio 0.50 | phase margin 51.8273 degrees |
+| bode-damping.svg | damping ratio 0.70 | phase margin 65.1564 degrees |
+| bode-damping.svg | damping ratios 0.05 to 0.60 | phase margin within 3.32 degrees of 100 times the ratio |

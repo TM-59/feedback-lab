@@ -53,6 +53,20 @@ The 2 % settling time is not the rule $4 / (\zeta\omega_n)$: measured, it is 0.7
 | $K / \big(s(s + 1)(s + 2)\big)$: breakaway point | $-0.422649731$ at $K = 0.384900179$ | $-1 + 1/\sqrt 3$, $2 / (3\sqrt 3)$ to $1 \times 10^{-9}$ |
 | The same loop at $K = 6$ | poles at $\pm 1.414214\,i$ | $\pm i\sqrt 2$ to $1 \times 10^{-9}$ |
 
+### Bode plot and stability margins
+
+`bode` returns the magnitude and the continuous phase of an open loop with or without a delay, and `loop_margins` the gain margin, the phase margin and their crossover frequencies ([src/bode.c](src/bode.c), theory in [docs/theory/04-bode-margins.md](docs/theory/04-bode-margins.md)).
+
+![Phase of the open loop with the phase margin](docs/theory/figures/bode-phase.svg)
+
+| Loop | Quantity | Measured | Closed form |
+|---|---|---|---|
+| $\sqrt{10} / \big(s(s + 1)(s + 2)\big)$ | gain crossover | 1.000000000 rad/s | 1 |
+| | phase margin | 18.434949° | $45° - \arctan\tfrac12$ |
+| | phase crossover | 1.414213562 rad/s | $\sqrt 2$ |
+| | gain margin | 1.897366596 (5.563 dB) | $6 / \sqrt{10}$ |
+| $\omega_n^2 / \big(s(s + 2\zeta\omega_n)\big)$, $\zeta = 0.5$ | phase margin | 51.8273° | $\arctan(2\zeta / \rho)$ |
+
 ## Running
 
 ```sh
@@ -67,7 +81,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Control engineering: Bode plot and gain/phase margins, Nyquist stability criterion, State space controllability and pole placement, Linear quadratic regulator, Kalman filter, Inverted pendulum on a cart.
+Control engineering: Nyquist stability criterion, State space controllability and pole placement, Linear quadratic regulator, Kalman filter, Inverted pendulum on a cart.
 
 ## License
 
