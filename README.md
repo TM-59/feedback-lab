@@ -28,6 +28,18 @@ What `make test` compares with theory (measured on the current code; $\Delta t =
 
 The 2 % settling time is not the rule $4 / (\zeta\omega_n)$: measured, it is 0.75 to 1.05 times it for $\zeta = 0.1, \dots, 0.8$.
 
+### Routh–Hurwitz stability criterion
+
+`routh_rhp_roots` counts the roots of a characteristic polynomial in the right half-plane from the sign changes in the first column of Routh's array, without finding a root, and handles zero pivots and vanishing rows ([src/routh.c](src/routh.c), theory in [docs/theory/02-routh-hurwitz.md](docs/theory/02-routh-hurwitz.md)).
+
+![Number of unstable roots of a cubic over the plane of two coefficients](docs/theory/figures/routh-region.svg)
+
+| Check | Result |
+|---|---|
+| 5000 random polynomials of degree 2 to 10 against the eigenvalues of the companion matrix | 5000 of 5000 counts equal |
+| 5000 polynomials multiplied out from known roots | 5000 of 5000 counts equal |
+| The loop $K / \big(s(s + 1)(s + 2)\big)$, stable for $0 < K < 6$ | 0 unstable roots at $K = 6 - 10^{-9}$, 2 at $K = 6 + 10^{-9}$ |
+
 ## Running
 
 ```sh
@@ -42,7 +54,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Control engineering: Routh–Hurwitz stability criterion, Root locus, Bode plot and gain/phase margins, Nyquist stability criterion, State space controllability and pole placement, Linear quadratic regulator, Kalman filter, Inverted pendulum on a cart.
+Control engineering: Root locus, Bode plot and gain/phase margins, Nyquist stability criterion, State space controllability and pole placement, Linear quadratic regulator, Kalman filter, Inverted pendulum on a cart.
 
 ## License
 
