@@ -22,3 +22,10 @@ Fourth-order Runge-Kutta; every measured quantity is taken from the samples.
 | pid.svg | m = 2 kg, b = 0.5 N s/m, zeta = 0.5, wn = 2 rad/s | kp = 8.000000 N/m, kd = 3.500000 N s/m, ki max = 16.000000 N/(m s) |
 | pid.svg | PD, d = 4 N from 10 s | y(30 s) - r = 0.500000001 (d/kp = 0.500000000) |
 | pid.svg | PID, ki = 6.400 N/(m s), d = 4 N from 10 s | largest y after 10 s 1.452143, y(30 s) - r = 3.860e-05 |
+| routh-region.svg | s^3 + 2 s^2 + b s + c, 525 points | 170 stable, 100 with one and 255 with two unstable roots; 0 disagree with 0 < c < 2 b |
+| routh-gain.svg | K = 1.000 | 0 unstable roots, largest real part -0.337641 |
+| routh-gain.svg | K = 5.999 | 0 unstable roots, largest real part -0.000045 |
+| routh-gain.svg | K = 6.001 | 2 unstable roots, largest real part 0.000045 |
+| routh-gain.svg | K = 10.000 | 2 unstable roots, largest real part 0.154454 |
+| locus-third-order.svg | K / (s (s + 1)(s + 2)) | asymptotes through -1.000000 at -60.0, 60.0 and 180.0 degrees; breakaway at -0.422649731 for K = 0.384900179; poles for K = 6: -3.000000+0.000000i, 0.000000+1.414214i, 0.000000-1.414214i |
+| locus-circle.svg | K (s + 2) / (s (s + 1)) | branches meet at -0.585786438 (K = 0.171572875) and -3.414213562 (K = 5.828427125); 108 complex poles within 8.9e-16 of the circle |

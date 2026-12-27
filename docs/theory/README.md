@@ -10,6 +10,8 @@ Why the models are correct, from the repository alone: every law and formula the
 ## Pages
 
 1. [Second-order step response and PID tuning](01-second-order-step.md) — overshoot and peak time, the envelope and the settling time, PID gains placed for a chosen damping ratio and natural frequency
+2. [The Routh–Hurwitz stability criterion](02-routh-hurwitz.md) — the number of unstable roots from the coefficients, the special cases, the limits of a gain
+3. [The root locus](03-root-locus.md) — the angle and magnitude conditions, where the branches start and end, asymptotes and breakaway points
 
 ## How the pieces depend on each other
 
@@ -17,6 +19,9 @@ Why the models are correct, from the repository alone: every law and formula the
 flowchart TD
     S01["S01 overshoot exp(-zeta pi / sqrt(1 - zeta^2)), peak time pi / omega_d"] --> S03["S03 PID by pole placement: the tuned loop is the second-order system; integral action removes the offset"]
     S02["S02 envelope exp(-zeta omega_n t), settling time 4 / (zeta omega_n)"] --> S03
+    S04["S04 Routh: sign changes in the first column = roots in the right half-plane"] --> S03
+    S05["S05 root locus: angle of G = 180 degrees, K = 1 / abs(G)"] --> S06["S06 branches from the poles to the zeros or the asymptotes"]
+    S04 --> S05
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -26,6 +31,9 @@ flowchart TD
 | S01 | The step response of $\ddot y + 2\zeta\omega_n\dot y + \omega_n^2 y = \omega_n^2$ with $0 < \zeta < 1$ peaks at $t_p = \pi / \omega_d$ with the overshoot $M_p = \exp(-\zeta\pi / \sqrt{1 - \zeta^2})$; for $\zeta \ge 1$ it does not overshoot | [1](01-second-order-step.md) | `figures/step.svg` | `src/control.c#second_order_step`, `src/control.c#extrema` | `tests/test_control.c#test_overshoot_and_peak_time` |
 | S02 | $\lvert y - 1 \rvert \le e^{-\zeta\omega_n t} / \sqrt{1 - \zeta^2}$, the extrema decay as $e^{-\zeta\omega_n t}$, and the settling time of four time constants is $4 / (\zeta\omega_n)$; the 2 % settling time is at most $\ln(1 / (0.02\sqrt{1 - \zeta^2})) / (\zeta\omega_n)$ | [1](01-second-order-step.md) | `figures/envelope.svg` | `src/control.c#extrema`, `src/control.c#envelope_rate`, `src/control.c#settling_time` | `tests/test_control.c#test_settling_envelope` |
 | S03 | On a mass–damper, $K_p = m\omega_n^2$ and $K_d = 2\zeta\omega_n m - b$ (derivative on the measurement) make the loop the second-order system of S01 and S02; a constant disturbance leaves the offset $d / K_p$, which any stabilising $K_i > 0$ removes | [1](01-second-order-step.md) | `figures/pid.svg` | `src/control.c#pid_place_poles`, `src/control.c#pid_simulate` | `tests/test_control.c#test_pid_pole_placement`, `tests/test_control.c#test_pid_disturbance` |
+| S04 | The number of roots of a polynomial with a positive real part equals the number of sign changes in the first column of Routh's array; $s^3 + as^2 + bs + c$ is stable exactly when $a, b, c > 0$ and $ab > c$ | [2](02-routh-hurwitz.md) | `figures/routh-region.svg`, `figures/routh-gain.svg` | `src/routh.c#routh_rhp_roots` | `tests/test_routh.c#test_routh_count_random`, `tests/test_routh.c#test_routh_count_known_roots`, `tests/test_routh.c#test_routh_special_cases`, `tests/test_routh.c#test_routh_gain_limit` |
+| S05 | A point is a closed-loop pole for some gain $K > 0$ exactly when the angles from the zeros minus those from the poles add up to 180°, and then $K = 1 / \lvert G(s) \rvert$; the poles form continuous branches | [3](03-root-locus.md) | `figures/locus-third-order.svg` | `src/tf.c#tf_closed_loop`, `src/locus.c#root_locus` | `tests/test_locus.c#test_locus_conditions`, `tests/test_locus.c#test_locus_branches`, `tests/test_locus.c#test_locus_refusals` |
+| S06 | The branches start at the open-loop poles and end at the zeros or along asymptotes at $(2k + 1)\,180° / (n - m)$ through $(\sum p_j - \sum z_i) / (n - m)$, and meet where $\mathrm{d}K / \mathrm{d}s = 0$ | [3](03-root-locus.md) | `figures/locus-circle.svg` | `src/locus.c#locus_asymptotes`, `src/locus.c#locus_breakaway` | `tests/test_locus.c#test_locus_ends`, `tests/test_locus.c#test_locus_closed_forms` |
 
 ## Checks and tolerances
 
@@ -37,6 +45,16 @@ Every run uses the fourth-order Runge–Kutta method with $\Delta t = 10^{-3} / 
 | `test_settling_envelope` | $\zeta = 0.1, \dots, 0.8$, $\omega_n = 1, 10$ rad/s, runs of $4.5\pi / \omega_d$: the number of extrema; $4 / \sigma$ with $\sigma$ fitted through them, against $4 / (\zeta\omega_n)$; every sample against the envelope; the 2 % settling time against the envelope bound; 16 cases compared | at least 3; 1 %; $1 \times 10^{-9}$ above; at most |
 | `test_pid_pole_placement` | $m = 2$ kg, $b = 0.5$ N s/m, $(\zeta, \omega_n) = (0.3, 2), (0.5, 4), (0.7, 1)$: the gains against $m\omega_n^2$, $2\zeta\omega_n m - b$ and 0; the measured overshoot, peak time and $4 / \sigma$ against S01 and S02; every sample against the closed form of S01; 3 cases compared | $1 \times 10^{-12}$; 1 %; $1 \times 10^{-6}$; exact |
 | `test_pid_disturbance` | the PD loop placed at $\zeta = 0.5$, $\omega_n = 2$ rad/s with $r = 1$ and $d = 4$ N from $t = 10$ s, after 40 s: the offset $y - r$ against $d / K_p$; the same with $K_i = 0.4 (b + K_d) K_p / m$, after 80 s: the offset | 1 %; below $1 \times 10^{-6} d / K_p$ |
+| `test_known_roots`, `test_drawn_roots`, `test_eigenvalues` | `src/poly.c`: the roots of $s(s + 2)(s^2 + 2s + 10)$ and $s^6 - 1$; of 2000 polynomials of degree 2 to 8 from roots drawn at least 0.2 apart, and the residuals; the eigenvalues of a full matrix similar to one with $1, 2, 3 \pm 4i$ | $1 \times 10^{-13}$; $1 \times 10^{-8}$, $1 \times 10^{-14}$; $1 \times 10^{-12}$ |
+| `test_routh_count_random` | 5000 polynomials of degree 2 to 10 with coefficients from $[-1, 1)$: the count against the eigenvalues of the companion matrix with a positive real part; how many are left out as closer than $10^{-6}$ to the axis | exact; at most 1 % |
+| `test_routh_count_known_roots` | 5000 polynomials of degree 1 to 9 multiplied out from drawn roots: the count | exact |
+| `test_routh_special_cases` | a zero pivot, vanishing rows, a root at the origin, a negative leading coefficient, bad input: the count and the number of vanished rows | exact |
+| `test_routh_gain_limit` | $K / \big(s(s + 1)(s + 2)\big)$ at $K = 6 \pm 10^{-9}$, 6 and $-10^{-9}$; 1000 random cubics against $a, b, c > 0$, $ab > c$ | exact |
+| `test_locus_conditions` | five loops of order 2 to 4, 121 gains from $10^{-3}$ to $10^3$: the angle condition and the gain from the distances at every computed pole | $1 \times 10^{-6}$ rad; $1 \times 10^{-6}$ |
+| `test_locus_branches` | the same loops, 121 gains from $10^{-2}$ to $10^2$: the largest step along a branch over $1 + \lvert s \rvert$ | 0.25 |
+| `test_locus_ends` | the same loops, gains from $10^{-9}$ to $10^9$: the first poles against the open-loop poles; the last ones against the zeros and against the direction and distance of the asymptotes; their common point and angles | $1 \times 10^{-8}$; $1 \times 10^{-7}$, $1 \times 10^{-3}$ rad, 1 %; $1 \times 10^{-12}$ |
+| `test_locus_closed_forms` | breakaway points and gains of $1 / \big(s(s + 1)(s + 2)\big)$ and $(s + 2) / \big(s(s + 1)\big)$; the complex poles of the second on the circle of radius $\sqrt 2$ about $-2$; the pole $i\sqrt 2$ of the first at $K = 6$ | $1 \times 10^{-9}$ each |
+| `test_locus_refusals` | a valid loop is solved; a negative gain, an improper transfer function and a negative leading ratio return $-1$ | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law
@@ -45,4 +63,6 @@ These are plumbing; they appear here so that the check can tell "not a law" from
 
 | Function | What it is |
 |---|---|
+| `src/poly.c#poly_eval`, `src/poly.c#eigenvalues`, `src/poly.c#poly_roots` | the value of a polynomial, the eigenvalues of a real matrix and the roots of a polynomial, checked by `tests/test_poly.c` |
+| `src/tf.c#tf_valid`, `src/tf.c#tf_at` | whether a transfer function is proper with finite coefficients; its value at a complex $s$ |
 | `src/svg.c#svg_plot` | writes the line and point charts of this handbook (`make theory-figs`) |

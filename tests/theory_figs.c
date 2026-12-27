@@ -1,8 +1,9 @@
 /* Regenerates the figures of docs/theory and the measured values quoted there:
  *   ./theory_figs docs/theory/figures
- * Every response is computed by src/control.c; nothing is drawn by hand. */
+ * Everything is computed by the models in src/; nothing is drawn by hand. */
 #include "../src/control.h"
 #include "../src/svg.h"
+#include "figs.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -11,12 +12,12 @@
 enum { NMAX = 80000, EMAX = 64, EVERY = 40 };
 
 static char dir[512];
-static FILE *values;
+FILE *values;
 static double y[NMAX + 1];
 static double te[EMAX], ee[EMAX];
 static const double PI = 3.14159265358979323846;
 
-static const char *path(const char *name)
+const char *fig_path(const char *name)
 {
     static char buf[600];
     snprintf(buf, sizeof buf, "%s/%s", dir, name);
@@ -68,7 +69,7 @@ static int step_figure(void)
     s[5] = (Series){names[5], px, py, 4, "#222222", SVG_DOTS};
     Chart ch = {"Step response of the second-order system", "t (s), wn = 1 rad/s", "y", 0, span, 0,
                 2.4, NULL, 0, 6};
-    return svg_plot(path("step.svg"), &ch, s, 6);
+    return svg_plot(fig_path("step.svg"), &ch, s, 6);
 }
 
 /* S02: log10 |y - 1| with the measured extrema and the envelope exp(-zeta wn t); the settling
@@ -127,7 +128,7 @@ static int envelope_figure(void)
     }
     Chart ch = {"Error of the step response and its envelope", "t (s), wn = 1 rad/s",
                 "log10 |y - 1|", 0, span, -8, 4.5, NULL, 0, 5};
-    return svg_plot(path("envelope.svg"), &ch, s, 6);
+    return svg_plot(fig_path("envelope.svg"), &ch, s, 6);
 }
 
 /* S03: PD and PID on the mass-damper, set-point step at 0 and disturbance step at 10 s. */
@@ -174,7 +175,7 @@ static int pid_figure(void)
                    {"r + d / kp", lx, ll, 2, "#888888", SVG_LINE}};
     Chart ch = {"PD and PID on a mass-damper", "t (s)", "y (m)", 0, span, 0, 2.4, "disturbance on",
                 10, 6};
-    return svg_plot(path("pid.svg"), &ch, s, 3);
+    return svg_plot(fig_path("pid.svg"), &ch, s, 3);
 }
 
 int main(int argc, char **argv)
@@ -184,7 +185,7 @@ int main(int argc, char **argv)
         return 2;
     }
     strcpy(dir, argv[1]);
-    values = fopen(path("values.md"), "w");
+    values = fopen(fig_path("values.md"), "w");
     if (!values) {
         perror("values.md");
         return 1;
@@ -192,7 +193,8 @@ int main(int argc, char **argv)
     fprintf(values, "# Measured values\n\nWritten by `make theory-figs` (tests/theory_figs.c); "
                     "do not edit by hand.\n\nFourth-order Runge-Kutta; every measured quantity is "
                     "taken from the samples.\n\n| Figure | Point | Value |\n|---|---|---|\n");
-    int bad = step_figure() | envelope_figure() | pid_figure();
+    int bad = step_figure() | envelope_figure() | pid_figure() | figs_routh() |
+              figs_locus();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;
