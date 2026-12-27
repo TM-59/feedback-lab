@@ -12,7 +12,7 @@ and the gain that puts it there is $K = \prod_j \lvert s - p_j \rvert \,/\, \pro
 
 ![Root locus of K / (s (s + 1)(s + 2))](figures/locus-third-order.svg)
 
-*Figure: the root locus of $K / \big(s(s + 1)(s + 2)\big)$ from `root_locus` (dots, one colour per branch), the open-loop poles (black) and the asymptotes at 60°, 180° and 300° through $-1$ (grey). Two branches cross into the right half-plane at $\pm i\sqrt 2$ for $K = 6$.*
+*Figure: the root locus of $K / \big(s(s + 1)(s + 2)\big)$ from `root_locus` (dots, one colour per branch), the open-loop poles (black) and the asymptotes at 60°, 180° and 300° through $-1$ (grey); the dashed line is the imaginary axis. Two branches cross into the right half-plane at $\pm i\sqrt 2$ for $K = 6$.*
 
 **Assumptions and where they break.** The loop is linear, rational and proper, the feedback is negative and the gain positive; for a negative gain or positive feedback the angles add up to 0° instead. A delay adds infinitely many branches. Where branches meet the poles are multiple and move as $\sqrt{\lvert K - K_0 \rvert}$, so which branch continues in which is a convention there.
 
@@ -20,7 +20,7 @@ and the gain that puts it there is $K = \prod_j \lvert s - p_j \rvert \,/\, \pro
 
 **Code.** `tf_closed_loop` in `src/tf.c` forms the characteristic polynomial, `root_locus` in `src/locus.c` finds its roots for each gain with `poly_roots` and joins them to the branches of the previous gain, nearest poles first.
 
-**Check.** `test_locus_conditions`: for five loops of order 2 to 4, with real and complex poles and zeros, and 121 gains from $10^{-3}$ to $10^3$, the angle condition holds at every computed pole to $1 \times 10^{-6}$ rad and the magnitude condition gives the gain to $1 \times 10^{-6}$ (relative), both evaluated from the factored form of $G$. `test_locus_branches`: along each branch no step between neighbouring gains (121 from $10^{-2}$ to $10^2$) exceeds $0.25\,(1 + \lvert s \rvert)$. `test_locus_refusals`: negative gains and improper transfer functions are refused.
+**Check.** `test_locus_conditions`: for five loops of order 2 to 4, with real and complex poles and zeros, and 121 gains from $10^{-3}$ to $10^3$, the angle condition holds at every computed pole to $1 \times 10^{-6}$ rad and the magnitude condition gives the gain to $1 \times 10^{-6}$ (relative), both evaluated from the factored form of $G$. `test_locus_branches`: along each branch no step between neighbouring gains (121 from $10^{-2}$ to $10^2$) exceeds $0.25\,(1 + \lvert s \rvert)$. `test_locus_refusals`: negative gains and improper transfer functions are refused. Measured: the angle within $2.5 \times 10^{-11}$ rad and the gain within $1.0 \times 10^{-10}$, both largest for the fourth loop, whose gains pass close to its breakaway points; the largest step along a branch is $0.21\,(1 + \lvert s \rvert)$.
 
 ## S06 — Branches run from the poles to the zeros or along asymptotes
 
@@ -40,4 +40,4 @@ at the distance $\lvert s - s_0 \rvert \approx K^{1/(n - m)}$. Branches meet or 
 
 **Code.** `locus_asymptotes` in `src/locus.c` returns the angles and $s_0$, from the two leading coefficients of each polynomial; `locus_breakaway` returns the real roots of $D'N - DN'$ with $K > 0$.
 
-**Check.** `test_locus_ends`: for the five loops and gains from $10^{-9}$ to $10^9$, the first poles are within $1 \times 10^{-8}$ of the open-loop poles, the last ones within $1 \times 10^{-7}$ of the zeros or within $1 \times 10^{-3}$ rad of an asymptote and 1 % of the distance $K^{1/(n-m)}$; $s_0$ is exact to $1 \times 10^{-12}$. `test_locus_closed_forms`: the breakaway points and gains above, the circle, and the crossing at $i\sqrt 2$ for $K = 6$, each to $1 \times 10^{-9}$.
+**Check.** `test_locus_ends`: for the five loops and gains from $10^{-9}$ to $10^9$, the first poles are within $1 \times 10^{-8}$ of the open-loop poles, the last ones within $1 \times 10^{-7}$ of the zeros or within $1 \times 10^{-3}$ rad of an asymptote and 1 % of the distance $K^{1/(n-m)}$; $s_0$ is exact to $1 \times 10^{-12}$. `test_locus_closed_forms`: the breakaway points and gains above, the circle, and the crossing at $i\sqrt 2$ for $K = 6$, each to $1 \times 10^{-9}$. Measured: ends within $2.7 \times 10^{-9}$ of the poles and $6.0 \times 10^{-9}$ of the zeros, directions within $9.5 \times 10^{-5}$ rad of the asymptotes, and all closed forms within $5 \times 10^{-16}$.

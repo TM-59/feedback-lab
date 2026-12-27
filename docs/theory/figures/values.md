@@ -27,3 +27,5 @@ Fourth-order Runge-Kutta; every measured quantity is taken from the samples.
 | routh-gain.svg | K = 5.999 | 0 unstable roots, largest real part -0.000045 |
 | routh-gain.svg | K = 6.001 | 2 unstable roots, largest real part 0.000045 |
 | routh-gain.svg | K = 10.000 | 2 unstable roots, largest real part 0.154454 |
+| locus-third-order.svg | K / (s (s + 1)(s + 2)) | asymptotes through -1.000000 at -60.0, 60.0 and 180.0 degrees; breakaway at -0.422649731 for K = 0.384900179; poles for K = 6: -3.000000+0.000000i, 0.000000+1.414214i, 0.000000-1.414214i |
+| locus-circle.svg | K (s + 2) / (s (s + 1)) | branches meet at -0.585786438 (K = 0.171572875) and -3.414213562 (K = 5.828427125); 108 complex poles within 8.9e-16 of the circle |

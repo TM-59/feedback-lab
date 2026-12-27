@@ -40,6 +40,19 @@ The 2 % settling time is not the rule $4 / (\zeta\omega_n)$: measured, it is 0.7
 | 5000 polynomials multiplied out from known roots | 5000 of 5000 counts equal |
 | The loop $K / \big(s(s + 1)(s + 2)\big)$, stable for $0 < K < 6$ | 0 unstable roots at $K = 6 - 10^{-9}$, 2 at $K = 6 + 10^{-9}$ |
 
+### Root locus
+
+`root_locus` follows the closed-loop poles of $K\,G(s)$ under unity feedback along their branches as the gain grows; `locus_asymptotes` and `locus_breakaway` give the features that are drawn by hand ([src/locus.c](src/locus.c), theory in [docs/theory/03-root-locus.md](docs/theory/03-root-locus.md)).
+
+![Root locus of K / (s (s + 1)(s + 2))](docs/theory/figures/locus-third-order.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| Angle condition at every pole, five loops, gains $10^{-3}$ to $10^3$ | within $2.5 \times 10^{-11}$ rad of 180° | $1 \times 10^{-6}$ rad |
+| Magnitude condition at every pole | gain within $1.0 \times 10^{-10}$ (relative) | $1 \times 10^{-6}$ |
+| $K / \big(s(s + 1)(s + 2)\big)$: breakaway point | $-0.422649731$ at $K = 0.384900179$ | $-1 + 1/\sqrt 3$, $2 / (3\sqrt 3)$ to $1 \times 10^{-9}$ |
+| The same loop at $K = 6$ | poles at $\pm 1.414214\,i$ | $\pm i\sqrt 2$ to $1 \times 10^{-9}$ |
+
 ## Running
 
 ```sh
@@ -54,7 +67,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Control engineering: Root locus, Bode plot and gain/phase margins, Nyquist stability criterion, State space controllability and pole placement, Linear quadratic regulator, Kalman filter, Inverted pendulum on a cart.
+Control engineering: Bode plot and gain/phase margins, Nyquist stability criterion, State space controllability and pole placement, Linear quadratic regulator, Kalman filter, Inverted pendulum on a cart.
 
 ## License
 
