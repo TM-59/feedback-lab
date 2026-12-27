@@ -37,3 +37,8 @@ Fourth-order Runge-Kutta; every measured quantity is taken from the samples.
 | nyquist-curves.svg | 4 / (s + 1)^3 | 0 clockwise encirclements, 0 unstable closed-loop poles; the curve crosses the negative real axis at -0.500000 |
 | nyquist-curves.svg | 10 / (s + 1)^3 | 2 clockwise encirclements, 2 unstable closed-loop poles; the curve crosses the negative real axis at -1.250000 |
 | nyquist-delay.svg | K exp(-s) / s, 100 gains up to 20 | up to 6 unstable poles; 0 counts differ from the closed form |
+| state-controllability.svg | delta = 1e-06 | gains 2e+06 and -2e+06, controllability 2.5e-07 |
+| state-controllability.svg | delta = 1e-04 | gains 20000 and -19997, controllability 2.5e-05 |
+| state-controllability.svg | delta = 1e-02 | gains 200 and -197.01, controllability 0.00248 |
+| state-controllability.svg | delta from 1e-6 to 0.1 | largest gain within 6.1e-11 (relative) of 2 / delta |
+| state-poles.svg | plant with four states | gains 36.5957, 18.4361, 14.7148, -0.3181; open-loop poles -1.9770-0.0000i 1.5903-0.0000i 0.1433-2.0284i 0.1433+2.0284i; placed poles within 9.6e-15 of the targets |

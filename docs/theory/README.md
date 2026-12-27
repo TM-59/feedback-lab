@@ -14,6 +14,7 @@ Why the models are correct, from the repository alone: every law and formula the
 3. [The root locus](03-root-locus.md) — the angle and magnitude conditions, where the branches start and end, asymptotes and breakaway points
 4. [Bode plot and stability margins](04-bode-margins.md) — magnitude and phase of the open loop, how much gain and phase may be lost
 5. [The Nyquist stability criterion](05-nyquist.md) — stability as a count of turns around $-1$, for unstable plants and delays
+6. [Controllability and pole placement](06-state-feedback.md) — when the input reaches every state, and the feedback that puts all poles where they are wanted
 
 ## How the pieces depend on each other
 
@@ -30,6 +31,8 @@ flowchart TD
     S09["S09 Nyquist: unstable closed-loop poles = unstable open-loop poles + clockwise turns around -1"] --> S10["S10 integrator with delay: stable for K T below pi / 2"]
     S08 --> S09
     S04 --> S09
+    S11["S11 controllable: b, A b, ..., A^(n-1) b span the state space"] --> S12["S12 Ackermann: one feedback gives any characteristic polynomial"]
+    S02 --> S12
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -46,6 +49,8 @@ flowchart TD
 | S08 | Multiplying the gain by $GM = 1 / \lvert L(i\omega_{180}) \rvert$ or adding the delay $PM / \omega_c$ puts a closed-loop pole on the imaginary axis; margins and crossovers of four standard loops in closed form | [4](04-bode-margins.md) | `figures/bode-damping.svg` | `src/bode.c#loop_margins` | `tests/test_bode.c#test_margins_third_order`, `tests/test_bode.c#test_margins_second_order`, `tests/test_bode.c#test_margins_lag_and_delay`, `tests/test_bode.c#test_margins_reach_the_limit` |
 | S09 | With $P$ unstable open-loop poles and $N$ clockwise turns of $L(s)$ around $-1$ along the edge of the right half-plane, the closed loop has $Z = N + P$ unstable poles | [5](05-nyquist.md) | `figures/nyquist-curves.svg` | `src/nyquist.c#nyquist_count` | `tests/test_nyquist.c#test_nyquist_known_loops`, `tests/test_nyquist.c#test_nyquist_random_loops`, `tests/test_nyquist.c#test_nyquist_gain_margin`, `tests/test_nyquist.c#test_nyquist_refusals` |
 | S10 | $Ke^{-Ts} / s$ under unity feedback is stable exactly for $KT < \pi / 2$ and has $2\lceil (KT - \pi / 2) / 2\pi \rceil$ unstable poles beyond | [5](05-nyquist.md) | `figures/nyquist-delay.svg` | `src/nyquist.c#nyquist_count` | `tests/test_nyquist.c#test_nyquist_delay` |
+| S11 | A plant with one input is controllable exactly when $\mathcal{C} = (b, Ab, \dots, A^{n-1}b)$ is invertible; otherwise some pole stays where it is under every feedback | [6](06-state-feedback.md) | `figures/state-controllability.svg` | `src/state.c#controllability_matrix`, `src/state.c#controllability` | `tests/test_state.c#test_state_uncontrollable`, `tests/test_state.c#test_state_refusals` |
+| S12 | $k = (0, \dots, 0, 1)\,\mathcal{C}^{-1}\,p(A)$ is the only feedback that gives $A - bk$ the characteristic polynomial $p$ | [6](06-state-feedback.md) | `figures/state-poles.svg` | `src/state.c#place_poles`, `src/state.c#closed_loop_matrix` | `tests/test_state.c#test_state_closed_forms`, `tests/test_state.c#test_state_placement` |
 
 ## Checks and tolerances
 
@@ -78,6 +83,10 @@ Every run uses the fourth-order Runge–Kutta method with $\Delta t = 10^{-3} / 
 | `test_nyquist_delay` | $Ke^{-s} / s$ for 400 gains up to 40 and at $(\pi / 2)(1 \mp 10^{-6})$: the count | exact |
 | `test_nyquist_gain_margin` | three loops with and without a delay at $GM\,(1 \mp 10^{-6})$: 0 and 2 unstable poles | exact |
 | `test_nyquist_refusals` | a negative delay, improper loops, a delay with as many zeros as poles, closed-loop poles on the axis return $-1$ | exact |
+| `test_state_closed_forms` | the double integrator: controllability matrix, gains $(2, 2)$ for $-1 \pm i$; a diagonal plant with four states against its closed-form gains | exact, $1 \times 10^{-14}$; $1 \times 10^{-12}$ |
+| `test_state_placement` | 1000 random plants with 2 to 4 states: eigenvalues of $A - bk$ against the targets, for gains up to 100 and above; how many need larger gains and how many are left out | $1 \times 10^{-9}$, $1 \times 10^{-7}$; at most 25 % each |
+| `test_state_uncontrollable` | 300 random plants with a mode the input does not reach: controllability; the pole of the mode under a random feedback; refusal | $1 \times 10^{-13}$; $1 \times 10^{-9}$; exact |
+| `test_state_refusals` | a leading coefficient other than 1, entries that are not finite, an input that does nothing, bad sizes | exact |
 | `test_worse_keeps_nan` | the helper `worse` that folds the largest error: `worse(NaN, 1)` and `worse(1, NaN)` are NaN, so an error seeded with NaN for a refused call stays NaN; `worse(1, 2)` and `worse(2, 1)` are 2 | exact |
 
 ## Public functions that state no law

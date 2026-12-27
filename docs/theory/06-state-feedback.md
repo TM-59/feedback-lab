@@ -20,7 +20,7 @@ is invertible. If it is not, some eigenvalue of $A$ is an eigenvalue of $A - bk$
 
 **Code.** `controllability_matrix` and `controllability` in `src/state.c`.
 
-**Check.** `test_state_closed_forms`: the matrix of the double integrator is exact. `test_state_uncontrollable`: for 300 random plants with 2 to 4 states and one mode without input, `controllability` is below $1 \times 10^{-13}$, `place_poles` refuses, and the pole of that mode is still an eigenvalue of $A - bk$ for a random $k$, to $1 \times 10^{-9}$. `test_state_refusals`: bad sizes, an input that does nothing and entries that are not finite are refused.
+**Check.** `test_state_closed_forms`: the matrix of the double integrator is exact. `test_state_uncontrollable`: for 300 random plants with 2 to 4 states and one mode without input, `controllability` is below $1 \times 10^{-13}$, `place_poles` refuses, and the pole of that mode is still an eigenvalue of $A - bk$ for a random $k$, to $1 \times 10^{-9}$. `test_state_refusals`: bad sizes, an input that does nothing and entries that are not finite are refused. Measured: controllability at most $1.2 \times 10^{-15}$ and the pole within $5.3 \times 10^{-14}$; in the figure the largest gain is within $6.1 \times 10^{-11}$ (relative) of $2 / \delta$.
 
 ## S12 — Ackermann's formula places all poles
 
@@ -40,4 +40,4 @@ For $A = \mathrm{diag}(\lambda_1, \dots, \lambda_n)$ with distinct entries, $b =
 
 **Code.** `place_poles` in `src/state.c` solves $q\,\mathcal{C} = (0, \dots, 0, 1)$ and builds $q\,p(A)$ by Horner's rule; `closed_loop_matrix` returns $A - bk$.
 
-**Check.** `test_state_closed_forms`: the double integrator with poles $-1 \pm i$ needs $k = (2, 2)$ to $1 \times 10^{-14}$, and the diagonal plant with four states has the gains above to $1 \times 10^{-12}$ (relative). `test_state_placement`: for 1000 random plants with 2 to 4 states and random stable targets at least 0.5 apart, every eigenvalue of $A - bk$ lies within $1 \times 10^{-9}$ of its target if no gain exceeds 100, and within $1 \times 10^{-7}$ if one does (at most 25 % of the plants); plants with a controllability below $10^{-3}$ are left out, at most 25 %.
+**Check.** `test_state_closed_forms`: the double integrator with poles $-1 \pm i$ needs $k = (2, 2)$ to $1 \times 10^{-14}$, and the diagonal plant with four states has the gains above to $1 \times 10^{-12}$ (relative). `test_state_placement`: for 1000 random plants with 2 to 4 states and random stable targets at least 0.5 apart, every eigenvalue of $A - bk$ lies within $1 \times 10^{-9}$ of its target if no gain exceeds 100, and within $1 \times 10^{-7}$ if one does (at most 25 % of the plants); plants with a controllability below $10^{-3}$ are left out, at most 25 %. Measured: $3.2 \times 10^{-12}$ for 774 plants and $2.3 \times 10^{-9}$ for the 218 with larger gains, 8 left out; 869 of the 992 were unstable before. In the figure the poles are within $9.6 \times 10^{-15}$ of the targets.

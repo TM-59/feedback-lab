@@ -15,5 +15,6 @@ int figs_routh(void);
 int figs_locus(void);
 int figs_bode(void);
 int figs_nyquist(void);
+int figs_state(void);
 
 #endif

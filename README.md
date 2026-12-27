@@ -79,6 +79,18 @@ The 2 % settling time is not the rule $4 / (\zeta\omega_n)$: measured, it is 0.7
 | $Ke^{-s} / s$, 400 gains up to 40 against the closed form | 400 of 400 counts equal |
 | Three loops just below and above their gain margin, with and without a delay | 0 and 2 unstable poles, 12 of 12 |
 
+### Controllability and pole placement
+
+`controllability` measures how far a state-space model with one input is from being uncontrollable, and `place_poles` computes the state feedback that puts all closed-loop poles on given targets ([src/state.c](src/state.c), theory in [docs/theory/06-state-feedback.md](docs/theory/06-state-feedback.md)).
+
+![Poles of an unstable plant before and after state feedback](docs/theory/figures/state-poles.svg)
+
+| Check | Measured | Tolerance |
+|---|---|---|
+| 774 random plants with gains up to 100: poles against targets | within $3.2 \times 10^{-12}$ | $1 \times 10^{-9}$ |
+| 218 random plants with larger gains | within $2.3 \times 10^{-9}$ | $1 \times 10^{-7}$ |
+| 300 plants with a mode the input does not reach | all refused; the mode moves by $5.3 \times 10^{-14}$ under feedback | exact; $1 \times 10^{-9}$ |
+
 ## Running
 
 ```sh
@@ -93,7 +105,7 @@ Needs a C11 compiler and `make`; the handbook check needs Python 3 (standard lib
 
 ## Planned models
 
-Control engineering: State space controllability and pole placement, Linear quadratic regulator, Kalman filter, Inverted pendulum on a cart.
+Control engineering: Linear quadratic regulator, Kalman filter, Inverted pendulum on a cart.
 
 ## License
 

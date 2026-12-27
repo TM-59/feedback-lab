@@ -194,7 +194,7 @@ int main(int argc, char **argv)
                     "do not edit by hand.\n\nFourth-order Runge-Kutta; every measured quantity is "
                     "taken from the samples.\n\n| Figure | Point | Value |\n|---|---|---|\n");
     int bad = step_figure() | envelope_figure() | pid_figure() | figs_routh() |
-              figs_locus() | figs_bode() | figs_nyquist();
+              figs_locus() | figs_bode() | figs_nyquist() | figs_state();
     if (fclose(values) != 0 || bad) {
         fprintf(stderr, "theory_figs: could not write every figure\n");
         return 1;
